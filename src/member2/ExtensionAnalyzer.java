@@ -1,4 +1,5 @@
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class ExtensionAnalyzer implements Analyzer {
 
@@ -20,9 +21,12 @@ public class ExtensionAnalyzer implements Analyzer {
             }
             s.addFile(f.getSize());
         }
-        ArrayList<ExtensionStat> list = new ArrayList<ExtensionStat>(map.values());
-        Collections.sort(list);
-        return list;
+        // Stream API: sort ExtensionStat objects by count descending
+        return new ArrayList<ExtensionStat>(
+                map.values().stream()
+                        .sorted()
+                        .collect(Collectors.toList())
+        );
     }
 
     public String analyze(ScanResult result) {
