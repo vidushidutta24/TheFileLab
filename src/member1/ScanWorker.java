@@ -38,12 +38,15 @@ public class ScanWorker implements Runnable {
         }
     }
 
-    // reads line by line so big files dont blow the ram
+    // reads line by line with try-with-resources so file closes automatically
     private void countWordsAndLines(File f, FileInfo info) {
+        if (!f.canRead()) {
+            result.getStats().addSkipped();
+            return;
+        }
         long words = 0;
         long lines = 0;
-        try {
-            BufferedReader br = new BufferedReader(new FileReader(f));
+        try (BufferedReader br = new BufferedReader(new FileReader(f))) {
             String line;
             while ((line = br.readLine()) != null) {
                 lines++;
@@ -52,9 +55,8 @@ public class ScanWorker implements Runnable {
                     words += t.split("\\s+").length;
                 }
             }
-            br.close();
         } catch (IOException e) {
-            // cant read it, whatever skip
+            result.getStats().addSkipped();
         }
         info.setWords(words);
         info.setLines(lines);
