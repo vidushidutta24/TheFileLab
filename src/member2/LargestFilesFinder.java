@@ -1,4 +1,5 @@
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class LargestFilesFinder implements Analyzer {
     private int topN;
@@ -12,26 +13,19 @@ public class LargestFilesFinder implements Analyzer {
     }
 
     public ArrayList<FileInfo> getLargest(ScanResult result) {
-        // small one stays on top so we kick it out when queue is full
-        PriorityQueue<FileInfo> pq = new PriorityQueue<FileInfo>(11, new FileSizeComparator());
-        for (FileInfo f : result.getFiles()) {
-            pq.add(f);
-            if (pq.size() > topN) {
-                pq.poll();
-            }
-        }
-        ArrayList<FileInfo> list = new ArrayList<FileInfo>();
-        while (!pq.isEmpty()) {
-            list.add(pq.poll());
-        }
-        Collections.reverse(list); // biggest first
-        return list;
+        // Stream API: sort files from biggest to smallest and take top N
+        List<FileInfo> top = result.getFiles().stream()
+                .sorted(new FileSizeComparator().reversed())
+                .limit(topN)
+                .collect(Collectors.toList());
+        return new ArrayList<FileInfo>(top);
     }
 
     public String analyze(ScanResult result) {
-        String s = "top " + topN + " largest files\n";
+        TopList<FileInfo> topList = new TopList<FileInfo>("top " + topN + " largest files", getLargest(result));
+        String s = topList.getTitle() + "\n";
         int rank = 1;
-        for (FileInfo f : getLargest(result)) {
+        for (FileInfo f : topList.getItems()) {
             s += rank + ". " + SizeFormatter.format(f.getSize()) + "  " + f.getPath() + "\n";
             rank++;
         }
