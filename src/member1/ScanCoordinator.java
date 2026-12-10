@@ -1,5 +1,8 @@
 import java.io.File;
 import java.util.ArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 public class ScanCoordinator {
 
@@ -26,22 +29,22 @@ public class ScanCoordinator {
             parts.get(i % threadCount).add(all.get(i));
         }
 
-        Thread[] threads = new Thread[threadCount];
+        // Fixed thread pool runs all worker tasks concurrently
+        ExecutorService pool = Executors.newFixedThreadPool(threadCount);
         for (int i = 0; i < threadCount; i++) {
-            threads[i] = new Thread(new ScanWorker(parts.get(i), result, listener, all.size()));
-            threads[i].start();
+            pool.submit(new ScanWorker(parts.get(i), result, listener, all.size()));
         }
+        pool.shutdown();
 
         try {
-            for (int i = 0; i < threadCount; i++) {
-                threads[i].join();
-            }
+            pool.awaitTermination(10, TimeUnit.MINUTES);
         } catch (InterruptedException e) {
             throw new ScanFailedException("scan got interrupted");
         }
 
         result.setTimeMs(System.currentTimeMillis() - start);
         result.setScanDate(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new java.util.Date()));
+        FileLogger.log(result.getScanDate() + " | " + path + " | files=" + all.size() + " | " + result.getTimeMs() + "ms");
         return result;
     }
 }
