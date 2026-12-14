@@ -1,5 +1,7 @@
 import java.io.*;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class KeywordSearcher {
 
@@ -7,12 +9,13 @@ public class KeywordSearcher {
         ArrayList<SearchHit> hits = new ArrayList<SearchHit>();
         String key = keyword.toLowerCase();
 
-        for (FileInfo f : result.getFiles()) {
-            if (!f.isTextFile()) {
-                continue;
-            }
-            try {
-                BufferedReader br = new BufferedReader(new FileReader(f.getPath()));
+        // Stream API: filter only text files
+        List<FileInfo> textFiles = result.getFiles().stream()
+                .filter(f -> f.isTextFile())
+                .collect(Collectors.toList());
+
+        for (FileInfo f : textFiles) {
+            try (BufferedReader br = new BufferedReader(new FileReader(f.getPath()))) {
                 String line;
                 int lineNo = 0;
                 while ((line = br.readLine()) != null) {
@@ -20,14 +23,12 @@ public class KeywordSearcher {
                     if (line.toLowerCase().contains(key)) {
                         hits.add(new SearchHit(f.getPath(), lineNo, line.trim()));
                         if (hits.size() >= maxHits) {
-                            br.close();
                             return hits;
                         }
                     }
                 }
-                br.close();
             } catch (IOException e) {
-                // skip
+                // skip unreadable files
             }
         }
         return hits;
