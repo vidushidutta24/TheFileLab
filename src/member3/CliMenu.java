@@ -34,6 +34,10 @@ public class CliMenu {
                 if (haveScan()) saveReport();
             } else if (choice.equals("9")) {
                 if (haveScan()) saveCsv();
+            } else if (choice.equals("10")) {
+                if (haveScan()) saveToDb();
+            } else if (choice.equals("11")) {
+                viewDbHistory();
             } else if (choice.equals("0")) {
                 running = false;
             } else {
@@ -55,6 +59,8 @@ public class CliMenu {
         System.out.println("7  search keyword");
         System.out.println("8  save report (txt)");
         System.out.println("9  save csv");
+        System.out.println("10 save to database (jdbc)");
+        System.out.println("11 view db history (jdbc)");
         System.out.println("0  exit");
         System.out.print("choice: ");
     }
@@ -125,6 +131,23 @@ public class CliMenu {
         try {
             new CsvExporter().export(current, name);
             System.out.println("saved " + name);
+        } catch (ReportException e) {
+            System.out.println("error: " + e.getMessage());
+        }
+    }
+
+    private void saveToDb() {
+        try {
+            new DatabaseManager().saveScan(current);
+            System.out.println("saved scan to database");
+        } catch (ReportException e) {
+            System.out.println("error: " + e.getMessage());
+        }
+    }
+
+    private void viewDbHistory() {
+        try {
+            System.out.println(new DatabaseManager().getHistory());
         } catch (ReportException e) {
             System.out.println("error: " + e.getMessage());
         }
