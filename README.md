@@ -4,20 +4,20 @@ A multithreaded Java CLI application for scanning, analyzing, and reporting on l
 
 ## Features
 
-### 1. Multithreaded Directory Scanning (`member1`)
+### 1. Multithreaded Directory Scanning 
 - **Recursive Folder Scanning:** Uses an `ExecutorService` thread pool (`ScanCoordinator`, `ScanWorker`).
 - **Thread-Safe Statistics:** Tracks folder statistics and skipped files (`FolderStats`).
 - **File Type Detection:** Detects file types and maintains scan logs (`FileTypeChecker`, `FileLogger`).
 - **Progress Tracking:** Progress listener and custom exception handling (`ScanProgressListener`, `InvalidFolderException`, `ScanFailedException`).
 
-### 2. File & Content Analysis (`member2`)
+### 2. File & Content Analysis 
 - **Duplicate Finder:** Identifies duplicate files by comparing actual file bytes (`DuplicateFinder`, `DuplicateGroup`).
 - **Largest Files:** Finds the top largest files (`LargestFilesFinder`, `FileSizeComparator`, `TopList`).
 - **Extension Breakdown:** Analyzes file count and size by extension (`ExtensionAnalyzer`).
 - **Keyword Search:** Searches for keywords inside text files (`KeywordSearcher`).
 - **Word Frequency:** Computes word frequencies with stop-word filtering (`WordFrequencyAnalyzer`, `StopWordFilter`).
 
-### 3. CLI, Reporting & Database (`member3`)
+### 3. CLI, Reporting & Database
 - **Interactive CLI Menu:** Provides input validation and progress output (`Main`, `CliMenu`, `InputValidator`, `ProgressPrinter`).
 - **Report Export:** Exports reports to CSV and text (`CsvExporter`, `ReportWriter`, `SizeFormatter`).
 - **MySQL Integration:** Saves and views scan history using JDBC (`DatabaseManager`).
